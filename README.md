@@ -113,8 +113,16 @@ cd calm_ig
 flutter pub get
 ```
 
-第一次裝之前，用 Xcode 打開 `ios/Runner.xcworkspace`，在 Runner →「Signing & Capabilities」選你自己的 Team
-（免費帳號是「Personal Team」），Bundle Identifier 也改成你自己的。
+第一次裝之前，設定你自己的簽章 Team（免費帳號是「Personal Team」）：
+
+```bash
+cp ios/Flutter/Team.xcconfig.example ios/Flutter/Team.xcconfig
+# 在 Team.xcconfig 填入 DEVELOPMENT_TEAM = <你的 Team ID>（這個檔不進 git）
+```
+
+不知道 Team ID 的話：用 Xcode 打開 `ios/Runner.xcworkspace`，在 Runner →「Signing & Capabilities」選一次你的 Team，
+`git diff ios/Runner.xcodeproj/project.pbxproj` 裡的 `DEVELOPMENT_TEAM = …` 就是它；抄進 `Team.xcconfig` 後用 `git checkout ios/Runner.xcodeproj/project.pbxproj` 還原。
+Bundle Identifier（`com.satori.calmIg`）也要改成你自己的，免得跟原作者撞名。
 
 ```bash
 flutter devices                    # 查 iPhone 的 id

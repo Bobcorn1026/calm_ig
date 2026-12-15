@@ -50,3 +50,8 @@ app.*.map.json
 # Claude Code 個人設定
 .claude/settings.local.json
 HANDOFF.md
+
+# Signing team ID stays local (template: ios/Flutter/Team.xcconfig.example)
+ios/Flutter/Team.xcconfig
+# Local backup of the pre-scrub git history; never pushed.
+.private/

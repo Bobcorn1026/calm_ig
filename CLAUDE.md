@@ -27,6 +27,7 @@
 
 - 平台：iOS only（Flutter），最低 iOS 17（App Intent 需要）
 - Bundle ID：`com.satori.calmIg`
+- 簽章 Team ID 放 `ios/Flutter/Team.xcconfig`（不進 git，範本 `Team.xcconfig.example`）；`project.pbxproj` 不要寫 `DEVELOPMENT_TEAM`。公開 repo：2026-12-16 已從整段歷史清掉，舊歷史備份在 `.private/`
 - GitHub：公開 repo `Bobcorn1026/calm_ig`（origin/main）。這個 repo 的 git `user.email` 設成 GitHub noreply 地址，不要改回個人 email（公開會外洩）
 - 不用 Screen Time API（Family Controls）：免費 Apple ID 不能用，而且只能整個 app 擋
 - 不做全天截圖監控：ReplayKit 要手動開始、耗電發熱、會被系統殺掉、也關不掉 IG
