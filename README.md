@@ -272,3 +272,7 @@ claude          # 在專案根目錄啟動 Claude Code
 - [url_launcher](https://pub.dev/packages/url_launcher)：打開原生 IG（`instagram://`）
 - [fl_chart](https://pub.dev/packages/fl_chart)：趨勢圖
 - **Swift App Intents**：給捷徑用的「放行中嗎？」
+
+## 授權
+
+[MIT License](LICENSE)：可以自由使用、修改、散布（包括商用），只要保留原本的版權與授權聲明。
