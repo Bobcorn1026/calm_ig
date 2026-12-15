@@ -3,6 +3,9 @@
 **calm_ig is a personal iPhone app that wraps the Instagram website in a filtered web view: stories, DMs and the people you follow stay, while Reels, Explore and suggested or sponsored posts are hidden.**
 An iOS Shortcuts automation sends you back to it whenever the native Instagram app opens, unless you have started a short "pass" (for example, to post a story).
 Built with Flutter for my own use; not affiliated with Instagram or Meta.
+This is a pure vibe-coding project: all of the code was written by Claude Code from the author's requests.
+
+> 🤖 **純 vibe coding 專案**：程式碼全部是透過與 AI（[Claude Code](https://claude.com/claude-code)）對話產生的，作者沒有手寫程式；作者負責提需求、做產品決定、在自己的裝置上實際使用並回報問題。想照自己的需求改，見〈[用你自己的 AI agent 修改](#用你自己的-ai-agent-修改)〉。
 
 ---
 
@@ -24,6 +27,17 @@ Built with Flutter for my own use; not affiliated with Instagram or Meta.
 
 截圖是 iOS 模擬器上 app 自己的畫面，紀錄頁的數字是假資料；刻意沒有拍 Instagram 網頁的內容。
 上方列的黃色 ⚠ 是「過濾失效警告」：模擬器沒有登入 IG，頁面和過濾腳本預期的不一樣，所以亮了起來。
+
+## 解決了哪些麻煩
+
+| 痛點 | 怎麼解決 |
+|---|---|
+| 只是想看朋友的限動、回個私訊，結果被 Reels 吸走半小時 | Reels、探索、推薦和贊助貼文整塊藏掉；首頁只剩限動列和「看追蹤中的貼文」連結 |
+| 直接刪掉 IG，就收不到私訊的通知 | 原生 IG 留著收推播；點通知或打開原生 IG 時，捷徑自動化會把你導回清醒IG |
+| 偶爾真的要用原生 IG 發限動 | 按「發限動」放行 5／10 分鐘；每天有額度，用完要親手打一句話才放行；時間到起每分鐘提醒一次、共 5 次 |
+| 不知道自己一天花多少時間在 IG | 上方碼錶顯示今天的 IG 時間；紀錄頁有 7／30 天趨勢圖，也記下原生 IG 被擋回幾次 |
+| 一打開 IG 就無意識地開始滑 | 剛打開或離開 5 分鐘以上，先問「這次要做什麼？」；選「隨便看看」要先等 5 秒 |
+| IG 改版後過濾默默失效，自己卻沒發現 | 過濾腳本每次換頁都會自我檢查，失效時上方列亮出黃色 ⚠ |
 
 ## 功能
 
@@ -171,6 +185,75 @@ flutter test integration_test -d <模擬器 id>   # 在 WKWebView 裡對假的 I
   不需要登入真的 IG。
 - `integration_test/reminders_test.dart` 確認放行提醒真的排進 iOS；跑的時候會跳出系統的通知權限對話框，要手動按「允許」。
 - 跑完 `integration_test` 後 app 會被解除安裝，模擬器裡的設定會重置。
+
+## 用你自己的 AI agent 修改
+
+這個專案本來就是跟 AI agent 對話寫出來的，所以最順的改法也是交給你自己的 agent。以下用 [Claude Code](https://claude.com/claude-code) 示範，Codex CLI、Gemini CLI、Cursor 等工具的流程也差不多。
+
+### 1. 準備環境
+
+1. 安裝 Xcode、Flutter（3.47 以上），跑 `flutter doctor`，確認 Xcode（含 iOS 模擬器）和 CocoaPods 那幾項是綠勾
+2. 照官網說明安裝你的 AI agent（例如 Claude Code），並登入
+3. 下載專案、打開 agent：
+
+```bash
+git clone https://github.com/Bobcorn1026/calm_ig.git
+cd calm_ig
+flutter pub get
+claude          # 在專案根目錄啟動 Claude Code
+```
+
+### 2. 讓 agent 認識這個專案
+
+- 根目錄的 [`CLAUDE.md`](CLAUDE.md) 是**寫給 AI 看的專案說明**：目標、技術決定、已知的坑、常用指令。Claude Code 每次對話都會自動讀它，所以你不用重新解釋專案
+- 用其他 agent 時，讓它讀同一份檔案就好：
+  - Codex CLI 讀 `AGENTS.md`、Gemini CLI 讀 `GEMINI.md` → `ln -s CLAUDE.md AGENTS.md`（或 `GEMINI.md`）
+  - Cursor 等編輯器 → 第一句話說「先讀 CLAUDE.md」
+- `CLAUDE.md` 提到的幾個東西只存在作者的電腦上，你那邊沒有是正常的，跟 agent 說「CLAUDE.md 裡提到但不存在的檔案就略過」即可：
+  - 上層的 `~/Developer/CLAUDE.md`（作者所有專案共用的規則）
+  - `HANDOFF.md`（換對話時的進度交接，不進 git）
+  - `~/Developer/tools/flutter_check.sh`（等於 `dart format . && flutter analyze && flutter test`）
+  - `~/.claude/plans/` 的計畫檔
+- 第一次可以先問它：「讀過 CLAUDE.md 和 lib/，用 10 行跟我說這個 app 怎麼運作」
+
+### 3. 一次修改的流程（作者實際的做法）
+
+1. **用白話說你要什麼、為什麼**：描述痛點和想要的結果就好，不用指定怎麼寫
+2. **大功能先規劃**：「先不要改程式，提出做法和要改哪些檔案，等我確認」（Claude Code 可切到 plan mode）。有好幾種做法時，叫它列選項並附推薦
+3. **先寫測試**：新功能先寫測試；修 bug 先寫一個會失敗的測試把 bug 重現出來
+4. **改完一定跑檢查**：`dart format . && flutter analyze && flutter test`，0 個 error／warning、測試全過才算完成。讓 agent 自己跑指令、自己讀結果，比你複製貼上快
+5. **改到畫面就實際跑起來看**：`flutter build ios --simulator --debug` 後用 `xcrun simctl install booted build/ios/iphonesimulator/Runner.app` 裝進 iOS 模擬器打開，
+   叫 agent 用 `xcrun simctl io booted screenshot` 截圖檢查，不要只相信測試
+6. **自己用一次**：有問題直接把現象、截圖、錯誤訊息貼給它
+7. **小步 commit**：能跑、測試會過就 commit 一次（例如 `feat: …`、`fix: …`）；改壞了用 git 退回，不要叫它手動拼回去
+8. **一個對話做一件事**：做完一件事、或對話太長時開新對話；有新的決定或踩到新的坑，叫它更新進 `CLAUDE.md`，下次的對話就會記得
+
+卡住時：叫它整理「試過什麼、看到什麼、懷疑什麼」再提下一步；同一個方法試了 3 次還不行就換方向。
+
+### 4. 可以直接拿去用的指令範例
+
+```text
+網頁上方的「Use the app」橫幅也藏起來。規則加在 FilterConfig，不要在 JS 另外寫死，Node 的規則一致性測試要過。
+
+紀錄頁加一張「本週摘要」卡片：這週總共用了多久、跟上週比多還是少、最常選的開場選項。
+
+放行時間現在固定 5／10 分鐘，改成可以在紀錄頁的設定區自己選（例如 3、5、15 分鐘）。先規劃，等我確認。
+
+放行結束的提醒改成可以設定次數和間隔，預設維持每分鐘一次、共 5 次。
+```
+
+### 5. 改這個專案之前要知道的
+
+- **過濾規則只有一份**：要擋的路徑、要藏的貼文標籤都在 `lib/filter/filter_config.dart` 的 `FilterConfig`，轉成 JSON 注入 `assets/filters/instagram.js`。
+  改規則時改這裡，不要在 JS 裡再寫死一份；`test/js/filter_rules.test.mjs` 要保持通過（它用 Node 跑，沒裝 Node 會被略過，所以先裝 Node）
+- **不要用 `flutter install` 裝到手機**：它會先解除安裝，清掉 IG 登入、通知權限和設定。叫 agent 用 `flutter build ios --release` 加 `xcrun devicectl device install app`
+- **Info.plist 的相機、麥克風、相簿說明文字不能刪**：IG 私訊上傳會開相機，少了這些 iOS 會直接讓 app 閃退；`test/ios_privacy_keys_test.dart` 守著
+- **`flutter test integration_test` 跑完會把模擬器上的 app 解除安裝**，設定會重置；`reminders_test.dart` 還會停在通知權限對話框，要手動按「允許」
+- **要對真的 IG 驗證過濾，得自己在模擬器裡登入 IG**：帳號密碼自己輸入，不要叫 agent 打。也提醒它別點開私訊對話或別人的限動，會留下已讀
+- **IG 改版會讓過濾失效**：上方列出現黃色 ⚠ 就是健康檢查抓到了。debug build 可以把 JS 寫進 app 的 `tmp/debug_eval.js`，直接在 IG 頁面上執行（見 `lib/browser/debug_js_bridge.dart`），讓 agent 看真的 DOM 再改規則
+- **新增 Swift 檔要加進 Runner target**：叫它用 CocoaPods 附的 `xcodeproj` ruby gem 加，不要手改 `project.pbxproj`
+- **捷徑導流那一段只能在實機測**：模擬器沒有原生 IG
+- **這是公開 repo 的話**：自己的 Apple Team ID、email 不要 commit
 
 ## 技術棧
 
